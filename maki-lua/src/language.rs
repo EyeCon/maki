@@ -50,8 +50,10 @@ const BUILT_IN: &[(&str, LanguageFn)] = &[
 ];
 
 /// Built once, so handing out a compiled-in language only bumps refcounts.
+/// Nim rides along here rather than in `BUILT_IN`: its crate exposes only
+/// `language()`, no `LANGUAGE` const to wrap as a `LanguageFn`.
 static BUILT_INS: LazyLock<HashMap<&'static str, Language>> = LazyLock::new(|| {
-    BUILT_IN
+    let mut built_ins: HashMap<&'static str, Language> = BUILT_IN
         .iter()
         .map(|&(name, ts)| {
             let lang = Language {
@@ -61,7 +63,16 @@ static BUILT_INS: LazyLock<HashMap<&'static str, Language>> = LazyLock::new(|| {
             };
             (name, lang)
         })
-        .collect()
+        .collect();
+    built_ins.insert(
+        "nim",
+        Language {
+            name: Arc::from("nim"),
+            ts: tree_sitter_nim::language(),
+            wasm: None,
+        },
+    );
+    built_ins
 });
 
 /// A tree-sitter grammar under the name plugins look it up by.
@@ -393,6 +404,7 @@ mod tests {
     // The TSX grammar reads `<T>` as an unclosed tag, so this catches the
     // typescript row pointing at the TSX grammar.
     const TYPE_ASSERTION_SOURCE: &str = "const x = <T>y;";
+    const NIM_SOURCE: &str = "proc greet(name: string): string =\n  return \"hello \" & name\n";
     const FIXTURE_SOURCE: &str = "ab ! cd";
     const BUILT_IN_NAME: &str = "rust";
     const NUL_NAME: &str = "a\0b";
@@ -427,6 +439,7 @@ mod tests {
 
     #[test_case("tsx", JSX_SOURCE)]
     #[test_case("typescript", TYPE_ASSERTION_SOURCE)]
+    #[test_case("nim", NIM_SOURCE)]
     fn named_grammar_parses_cleanly(name: &str, source: &str) {
         let lang = Language::built_in(name).unwrap();
         let tree = lang

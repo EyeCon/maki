@@ -68,6 +68,7 @@ tree-sitter-toml-ng = { workspace = true }
 tree-sitter-typescript = { workspace = true }
 tree-sitter-yaml = { workspace = true }
 tree-sitter-json = { workspace = true }
+tree-sitter-nim = { workspace = true }
 
 [target.'cfg(unix)'.dependencies]
 rustix = { workspace = true }
