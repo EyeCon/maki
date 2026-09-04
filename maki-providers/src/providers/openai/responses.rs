@@ -342,6 +342,7 @@ async fn post_responses(
     replay_reasoning: bool,
 ) -> Result<StreamResponse, AgentError> {
     let json_body = serde_json::to_vec(body)?;
+    super::super::log_wire_body("responses", &json_body);
 
     let request = auth.finish(
         client
