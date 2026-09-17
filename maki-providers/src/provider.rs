@@ -450,7 +450,9 @@ mod tests {
 
     use super::*;
     use crate::providers::catalog::schema::CatalogProvider as CatalogEntry;
-    use crate::providers::catalog::{catalog_provider_if_available, seed_catalog_for_tests};
+    use crate::providers::catalog::{
+        CatalogSeedGuard, catalog_provider_if_available, seed_catalog_for_tests,
+    };
     use crate::providers::opencode::GO_SLUG;
     use crate::test_support::isolated_home;
 
@@ -710,7 +712,7 @@ mod tests {
         unsafe { std::env::set_var(var, API_KEY) };
     }
 
-    fn seed_catalog(slug: &str, state_dir: &StateDir) -> &'static ProviderData {
+    fn seed_catalog(slug: &str, state_dir: &StateDir) -> (&'static ProviderData, CatalogSeedGuard) {
         let entry = CatalogEntry {
             name: slug.into(),
             env: vec![CATALOG_KEY_ENV.into()],
@@ -718,8 +720,8 @@ mod tests {
             api: Some(CATALOG_API_URL.into()),
             models: HashMap::new(),
         };
-        seed_catalog_for_tests(HashMap::from([(slug.into(), entry)]), state_dir.clone());
-        catalog_provider_if_available(slug).unwrap()
+        let _seed = seed_catalog_for_tests(HashMap::from([(slug.into(), entry)]), state_dir.clone());
+        (catalog_provider_if_available(slug).unwrap(), _seed)
     }
 
     fn declare(slug: &str, def: ProviderDef) {
@@ -759,7 +761,7 @@ mod tests {
                 declare(slug, def);
             }
         }
-        let data = seed_catalog(slug, &state_dir);
+        let (data, _seed) = seed_catalog(slug, &state_dir);
 
         assert_eq!(provider_available(slug), expected);
         assert_eq!(available_if_warm(slug), expected);
@@ -780,17 +782,18 @@ mod tests {
         };
         declare(CATALOG_SLUG, custom);
         let state_dir = StateDir::resolve().unwrap();
-        let data = seed_catalog(CATALOG_SLUG, &state_dir);
+        let (data, _seed) = seed_catalog(CATALOG_SLUG, &state_dir);
 
         assert_eq!(catalog_entry_available(data, &state_dir), expected);
     }
 
     #[test]
     fn provider_for_slug_unknown_returns_error() {
+        let _serial = crate::test_support::serial();
         let tmp = tempfile::tempdir().unwrap();
-        crate::providers::catalog::warm_empty_catalog_for_tests(maki_storage::StateDir::from_path(
-            tmp.path().to_path_buf(),
-        ));
+        let _seed = crate::providers::catalog::warm_empty_catalog_for_tests(
+            maki_storage::StateDir::from_path(tmp.path().to_path_buf()),
+        );
         let result = provider_for_slug("nonexistent-provider-xyz", Timeouts::default());
         match result {
             Err(e) => {

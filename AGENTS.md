@@ -36,7 +36,7 @@ Cheapest first, and scope to the crate you touched while iterating:
 
 - `make check` (or `cargo check -p <crate> --all-targets`)
 - `make lint` - `cargo clippy --all --all-targets -- -D warnings`
-- `make test` - `cargo nextest run --workspace`
+- `make test` - `cargo test --workspace`
 - Snapshot tests use insta. After an intended change, accept it with `cargo insta review` (or rerun the test with `INSTA_UPDATE=always`) and commit the `.snap` files. Never edit a `.snap` by hand.
 
 Read `Makefile` for more.

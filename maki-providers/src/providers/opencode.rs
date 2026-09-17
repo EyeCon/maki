@@ -537,7 +537,7 @@ mod tests {
             api: Some(ZEN_API_URL.into()),
             models: HashMap::from([(PAID_MODEL.into(), paid)]),
         };
-        seed_catalog_for_tests(HashMap::from([(ZEN_SLUG.into(), zen)]), state_dir);
+        let _seed = seed_catalog_for_tests(HashMap::from([(ZEN_SLUG.into(), zen)]), state_dir);
 
         let opencode = Opencode::new(Timeouts::default());
         let listed: Vec<String> = opencode
