@@ -366,7 +366,7 @@ mod tests {
     fn uncurated_glm_reads_the_coding_plan_catalog(id: &str, context: u32, vision: bool) {
         let tmp = tempfile::tempdir().unwrap();
         let index = serde_json::from_str(&uncurated_plan_catalog()).unwrap();
-        seed_catalog_for_tests(index, StateDir::from_path(tmp.path().to_path_buf()));
+        let _seed = seed_catalog_for_tests(index, StateDir::from_path(tmp.path().to_path_buf()));
 
         let mut model = Model::from_spec(&format!("{SLUG}/{id}")).unwrap();
         adjust_model(&mut model);
