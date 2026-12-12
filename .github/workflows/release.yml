@@ -92,6 +92,15 @@ jobs:
             runner: ubuntu-24.04-arm
 
     steps:
+      # .debs for the toolchain below; apt still resolves and installs from
+      # cache, so a stale entry only costs a re-download, never correctness.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /var/cache/apt/archives
+          key: apt-bookworm-${{ runner.arch }}-build-essential-python3-dev-pkg-config-curl-git-ca-certificates-zstd-gh-upx-ucl-v1
+          restore-keys: |
+            apt-bookworm-${{ runner.arch }}-
+
       # Bare image: checkout needs git, the upload step needs gh, the cache
       # action needs zstd.
       - name: Install build dependencies
@@ -108,7 +117,8 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          key: ${{ matrix.target }}-${{ github.ref_name }}
+          shared-key: ${{ matrix.target }}-release-lto
+          cache-on-failure: "true"
 
       - name: Build
         run: cargo build --profile release-lto --target ${{ matrix.target }}
@@ -146,7 +156,8 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          key: ${{ matrix.target }}-${{ github.ref_name }}
+          shared-key: ${{ matrix.target }}-release-lto
+          cache-on-failure: "true"
 
       - name: Build
         run: cargo build --profile release-lto --target ${{ matrix.target }}
